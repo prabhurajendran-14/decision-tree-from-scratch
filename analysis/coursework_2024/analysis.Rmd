@@ -1,0 +1,196 @@
+---
+title: "SCC-461"
+author: '36452746'
+date: "2024-01-14"
+output: html_document
+---
+
+```{r}
+#{r setup, include=FALSE}
+#knitr::opts_chunk$set(echo = FALSE)
+library(tidyverse)
+library(ggplot2)
+library(tidyr)
+library(reshape2)
+```
+
+
+```{r}
+glass_custom_results <- read.csv("glass_custom_results.csv")
+glass_sklearn_results <- read.csv("glass_sklearn_results.csv")
+iris_custom_results <- read.csv("iris_custom_results.csv")
+iris_sklearn_results <- read.csv("iris_sklearn_results.csv")
+```
+
+```{r}
+#Box plot for Accuracy
+combined_iris_data <- rbind(iris_custom_results %>% mutate(Implementation = "Custom"),
+                       iris_sklearn_results %>% mutate(Implementation = "Sklearn"))
+ggplot(combined_iris_data, aes(x=factor(Max_Depth), y=Accuracy, fill=Implementation)) +
+  geom_boxplot() +
+  labs(title="Boxplot of Accuracy Comparison on Iris Dataset", x="Max Depth", y="Accuracy") +
+  scale_fill_manual(values=c("Custom"="blue", "Sklearn"="red"))
+
+```
+
+```{r}
+#Violin plot for Precision Comparison
+
+ggplot(iris_custom_results, aes(x = factor(Max_Depth), y = Precision, fill = "Custom")) +
+  geom_violin(position = position_dodge()) +
+  geom_violin(data = iris_sklearn_results, aes(x = factor(Max_Depth), fill = "Sklearn"), position = position_dodge()) +
+  labs(title = "Violin Plot of Precision Comparison on Iris Dataset", x = "Max Depth", y = "Precision") +
+  scale_fill_manual(name = "Implementation", values = c("Custom" = "green", "Sklearn" = "orange"))
+
+
+```
+```{r}
+#bar chart for Recall Comparison
+ggplot(combined_iris_data, aes(x = factor(Max_Depth), y = Recall, fill = Implementation)) +
+  geom_bar(stat = "identity", position = "dodge") +
+  labs(title = "Bar Chart of Recall Comparison on Iris Dataset", x = "Max Depth", y = "Recall") +
+  scale_fill_manual(values = c("Custom" = "navy", "Sklearn" = "darkgreen"))
+
+```
+```{r}
+#Histogram for Training Time Comparison 
+ggplot() +
+  geom_histogram(data = iris_custom_results, aes(x = Training_Time, fill = "Custom"), alpha = 0.7, bins = 30) +
+  geom_histogram(data = iris_sklearn_results, aes(x = Training_Time, fill = "Sklearn"), alpha = 0.7, bins = 30) +
+  labs(title = "Histogram of Training Time Comparison on Iris Dataset", x = "Training Time", y = "Frequency") +
+  scale_fill_manual(name = "Implementation", values = c("Custom" = "blue", "Sklearn" = "green"))
+```
+```{r}
+#Dot plot for minimum sample split and Accuracy
+ggplot(combined_iris_data, aes(x = Min_Samples_Split, y = Accuracy, color = Implementation)) +
+  geom_dotplot(binaxis = "y", stackdir = "center", position = "dodge", binwidth = 0.004) +
+  labs(title = "Dot Plot of Min Sample Split vs. Accuracy on Iris Dataset",
+       x = "Min Sample Split", y = "Accuracy") +
+  scale_color_manual(name = "Implementation", values = c("Custom" = "purple", "Sklearn" = "yellow"))
+
+
+```
+
+```{r}
+# Combining datasets for box plot
+combined_glass_data <- rbind(glass_custom_results %>% mutate(Implementation = "Custom"),
+                             glass_sklearn_results %>% mutate(Implementation = "Sklearn"))
+#Box plot for Accuracy
+ggplot(combined_glass_data, aes(x = factor(Max_Depth), y = Accuracy, fill = Implementation)) +
+  geom_boxplot() +
+  labs(title = "Boxplot of Accuracy Comparison on Glass Dataset", x = "Max Depth", y = "Accuracy") +
+  scale_fill_manual(values = c("Custom" = "blue", "Sklearn" = "red"))
+```
+
+
+```{r}
+# Violin Plot (Precision Comparison)
+ggplot(glass_custom_results, aes(x = factor(Max_Depth), y = Precision, fill = "Custom")) +
+  geom_violin(position = position_dodge()) +
+  geom_violin(data = glass_sklearn_results, aes(x = factor(Max_Depth), fill = "Sklearn"), position = position_dodge()) +
+  labs(title = "Violin Plot of Precision Comparison on Glass Dataset", x = "Max Depth", y = "Precision") +
+  scale_fill_manual(name = "Implementation", values = c("Custom" = "green", "Sklearn" = "orange"))
+```
+
+
+```{r}
+# Bar Chart (Recall Comparison)
+ggplot(combined_glass_data, aes(x = factor(Max_Depth), y = Recall, fill = Implementation)) +
+  geom_bar(stat = "identity", position = "dodge") +
+  labs(title = "Bar Chart of Recall Comparison on Glass Dataset", x = "Max Depth", y = "Recall") +
+  scale_fill_manual(values = c("Custom" = "navy", "Sklearn" = "darkgreen"))
+```
+
+
+```{r}
+# Histogram (Training Time Comparison)
+ggplot() +
+  geom_histogram(data = glass_custom_results, aes(x = Training_Time, fill = "Custom"), alpha = 0.7, bins = 30) +
+  geom_histogram(data = glass_sklearn_results, aes(x = Training_Time, fill = "Sklearn"), alpha = 0.7, bins = 30) +
+  labs(title = "Histogram of Training Time Comparison on Glass Dataset", x = "Training Time", y = "Frequency") +
+  scale_fill_manual(name = "Implementation", values = c("Custom" = "blue", "Sklearn" = "green"))
+```
+
+
+```{r}
+# Dot Plot (Min Sample Split vs. Accuracy)
+ggplot(combined_glass_data, aes(x = Min_Samples_Split, y = Accuracy, color = Implementation)) +
+  geom_dotplot(binaxis = "y", stackdir = "center", position = "dodge", binwidth = 0.005) +  # Adjust the binwidth as needed
+  labs(title = "Dot Plot of Min Sample Split vs. Accuracy on Glass Dataset",
+       x = "Min Sample Split", y = "Accuracy") +
+  scale_color_manual(name = "Implementation", values = c("Custom" = "purple", "Sklearn" = "yellow"))
+
+```
+
+```{r}
+#heatmap of glass dataset metrics 
+glass_custom_melted <- melt(glass_custom_results, id.vars = c("Max_Depth", "Min_Samples_Split"), measure.vars = c("Accuracy", "Precision", "Recall"))
+glass_sklearn_melted <- melt(glass_sklearn_results, id.vars = c("Max_Depth", "Min_Samples_Split"), measure.vars = c("Accuracy", "Precision", "Recall"))
+
+# Heatmap for custom code for glass Dataset
+ggplot(glass_custom_melted, aes(x = factor(Max_Depth), y = factor(Min_Samples_Split), fill = value)) + 
+  geom_tile() + 
+  facet_wrap(~ variable, scales = "free") + 
+  scale_fill_gradient2(low = "blue", high = "red", mid = "white", midpoint = 0.5) +
+  labs(title = "Heatmap of custom code Glass Dataset Metrics", x = "Max Depth", y = "Min Samples Split")
+
+# Heatmap for sklearn code for Glass Dataset
+ggplot(glass_sklearn_melted, aes(x = factor(Max_Depth), y = factor(Min_Samples_Split), fill = value)) + 
+  geom_tile() + 
+  facet_wrap(~ variable, scales = "free") + 
+  scale_fill_gradient2(low = "blue", high = "red", mid = "white", midpoint = 0.5) +
+  labs(title = "Heatmap of sklearn code Glass Dataset Metrics", x = "Max Depth", y = "Min Samples Split")
+
+```
+
+
+```{r}
+# Statistical Tests
+# Example: T-test for comparing accuracy between custom and sklearn datasets for both implementation
+t.test(iris_custom_results$Accuracy, iris_sklearn_results$Accuracy)
+t.test(glass_custom_results$Accuracy, glass_sklearn_results$Accuracy)
+```
+
+
+```{r}
+# Example: T-test for comparing precision between custom and sklearn datasets for both implementation
+t.test(iris_custom_results$Precision, iris_sklearn_results$Precision)
+t.test(glass_custom_results$Precision, glass_sklearn_results$Precision)
+```
+
+```{r}
+# Example: T-test for comparing recall between custom and sklearn datasets for both implementation
+t.test(iris_custom_results$Recall, iris_sklearn_results$Recall)
+t.test(glass_custom_results$Recall, glass_sklearn_results$Recall)
+```
+
+```{r}
+# Example: Correlation test between two metrics such as Accuracy and Training Time for four datasets
+cor_test <- cor.test(iris_custom_results$Accuracy, iris_custom_results$Training_Time)
+cor_test
+cor_test <- cor.test(iris_sklearn_results$Accuracy, iris_sklearn_results$Training_Time)
+cor_test
+cor_test <- cor.test(glass_custom_results$Accuracy, glass_custom_results$Training_Time)
+cor_test
+cor_test <- cor.test(glass_sklearn_results$Accuracy, glass_sklearn_results$Training_Time)
+cor_test
+
+```
+
+```{r}
+# Example: Linear regression for all four implementation accuracy
+lm_iris_custom <- lm(Accuracy ~ Max_Depth, data=iris_custom_results)
+summary(lm_iris_custom)
+lm_iris_sklearn <- lm(Accuracy ~ Max_Depth, data=iris_sklearn_results)
+summary(lm_iris_sklearn)
+lm_glass_custom <- lm(Accuracy ~ Max_Depth, data=glass_custom_results)
+summary(lm_glass_custom)
+lm_glass_sklearn <- lm(Accuracy ~ Max_Depth, data=glass_sklearn_results)
+summary(lm_glass_sklearn)
+
+```
+
+
+
+
+
