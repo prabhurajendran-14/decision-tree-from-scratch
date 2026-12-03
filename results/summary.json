@@ -1,0 +1,20 @@
+{
+  "glass": {
+    "runs": 420,
+    "mean_accuracy_custom": 0.6476,
+    "mean_accuracy_sklearn": 0.6476,
+    "identical_accuracy_share": 0.524,
+    "wilcoxon_p": 0.8681,
+    "median_fit_ms_custom": 52.04,
+    "median_fit_ms_sklearn": 0.891
+  },
+  "iris": {
+    "runs": 420,
+    "mean_accuracy_custom": 0.9361,
+    "mean_accuracy_sklearn": 0.9383,
+    "identical_accuracy_share": 0.788,
+    "wilcoxon_p": 0.0005,
+    "median_fit_ms_custom": 6.57,
+    "median_fit_ms_sklearn": 0.608
+  }
+}
